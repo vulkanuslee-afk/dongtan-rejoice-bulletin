@@ -24,6 +24,7 @@ window.BULLETINS = {
     address: "경기 화성시 동탄대로4길 47, AJ프라자 4층",
     tel: "010-4951-3663",
     site: "https://www.rejoicech.kr",
+    youtube: "https://www.youtube.com/channel/UC-nKvEuTCQnyggrAWuiyEMA",
 
     services: [
       { name: "주일예배", time: "오전 11:00", note: "가족예배 · 세대통합" },
@@ -38,6 +39,30 @@ window.BULLETINS = {
         { name: "함께 배우는 길",   when: "공동체 상황에 따라 유동적 · 월 1회" }
       ],
       note: "부담 없이 참여하시고, 대화하고 싶거나 함께 배우기를 희망하는 경우에는 미리 알려주세요."
+    },
+
+    /* 새벽예배 — 교회 유튜브에 매일 아침 새 영상이 올라옵니다.
+       '오늘의 새벽예배'는 채널의 동영상 탭(최신순, 쇼츠 제외)으로 보냅니다.
+       재생목록은 올린 순서(오래된 것부터)라 '지난 영상'용으로 둡니다. */
+    dawn: {
+      title: "새벽예배",
+      note: "매일 아침 새 영상이 올라옵니다.",
+      latestUrl: "https://www.youtube.com/channel/UC-nKvEuTCQnyggrAWuiyEMA/videos",
+      playlistUrl: "https://www.youtube.com/playlist?list=PLRyi_BPPhdNoJt6-jQn-349RgUkD70x2A"
+    },
+
+    /* 기독교 라디오 — 보류 중입니다. items 를 채우면 카드가 다시 나옵니다.
+       CBS:  표준FM https://www.cbs.co.kr/onair/fm (수도권 98.1)
+             음악FM https://www.cbs.co.kr/onair/musicFm (93.9)
+             JOY4U  https://www.cbs.co.kr/onair/joy4u
+       극동방송: 공식 온에어 주소 확인 필요 */
+    radio: {
+      title: "기독교 라디오 듣기",
+      note: "누르면 방송사 공식 페이지가 열립니다.",
+      groups: [
+        { name: "CBS 기독교방송", items: [] },
+        { name: "극동방송",       items: [] }
+      ]
     },
 
     ministry: {
