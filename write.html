@@ -56,6 +56,8 @@ button{font:inherit; cursor:pointer}
 .engine-pill.ai{background:var(--soft); color:var(--brand)}
 .engine-pill.warn{background:var(--warnbg); color:var(--warn)}
 .thumbs{display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:10px; margin-top:12px}
+.thumb-actions{display:flex; gap:8px; margin-top:8px}
+.thumb-actions[hidden]{display:none}
 .thumb{position:relative; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--bg)}
 .thumb img{width:100%; height:96px; object-fit:cover; display:block}
 .thumb .rm{position:absolute; top:4px; right:4px; width:24px; height:24px; border:0; border-radius:50%;
@@ -115,7 +117,7 @@ details p, details ol{font-size:13.5px}
     </div>
 
     <div class="thumbs" id="thumbGrid"></div>
-    <div style="display:flex; gap:8px; margin-top:8px" id="thumbActions" hidden>
+    <div class="thumb-actions" id="thumbActions" hidden>
       <button class="go ghost" id="btnAddMore" style="margin-top:0; padding:10px; font-size:14px">+ 사진 더 추가</button>
       <button class="go ghost" id="btnClearFiles" style="margin-top:0; padding:10px; font-size:14px; flex:0 0 92px">비우기</button>
     </div>
