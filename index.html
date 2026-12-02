@@ -1066,6 +1066,26 @@ window.__startApp = function(){
 
   render();
 
+  /* 관리자용 숨은 진입: 상단 교회 로고 또는 하단 푸터를 5번 연속 탭 → 주보 자동 올리기(write.html) */
+  (function(){
+    var taps=0, timer=null;
+    function onTap(){
+      taps++;
+      clearTimeout(timer);
+      if(taps>=5){
+        taps=0;
+        toast('주보 자동 올리기 화면으로 이동합니다');
+        setTimeout(function(){ location.href='write.html'; }, 250);
+        return;
+      }
+      timer=setTimeout(function(){ taps=0; }, 2200);
+    }
+    var logo=document.querySelector('.logochip');
+    var foot=document.querySelector('.foot');
+    if(logo) logo.addEventListener('click', onTap);
+    if(foot) foot.addEventListener('click', onTap);
+  })();
+
   if('serviceWorker' in navigator && location.protocol==='https:'){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
