@@ -113,6 +113,11 @@ img{max-width:100%}
 .chip.tap:active{transform:scale(.97)}
 .scorerow{flex:1 0 100%; display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 0}
 .chip.score{background:var(--soft2); color:var(--brand); font-weight:800; padding:5px 12px}
+.scorepair{display:inline-flex; gap:6px; align-items:center}
+.chip.play{background:#fff; border-color:var(--brand); color:var(--brand);
+           font-weight:800; padding:5px 11px; text-decoration:none; white-space:nowrap}
+.chip.play:active{transform:scale(.97)}
+.chip.play.find{border-color:var(--line); color:var(--muted); font-weight:700}
 
 /* ===== 공통 ===== */
 .bigtext{font-size:21px; font-weight:800; letter-spacing:-.025em; margin:2px 0 8px; line-height:1.38}
@@ -552,6 +557,7 @@ window.__startApp = function(){
     return 0;
   }
   var idx=currentIndex();
+  window.__pf = window.__pf || {};   /* 같은 주보 악보를 두 번 내려받지 않게 */
 
   function render(){
     var b=list[idx], c=D.church;
@@ -582,6 +588,7 @@ window.__startApp = function(){
     var hb=[];
     if(sm.text) hb.push('<button class="btn" data-act="bible" data-v="'+esc(sm.text)+'">본문 보기</button>');
     if(sm.youtube) hb.push('<a class="btn pri" href="'+esc(sm.youtube)+'" target="_blank" rel="noopener">설교 영상</a>');
+    else if(c.sermonsUrl) hb.push('<a class="btn" href="'+esc(c.sermonsUrl)+'" target="_blank" rel="noopener">지난 설교 보기</a>');
     $('#hSermonBtns').innerHTML=hb.join('');
 
     $('#hServices').innerHTML=(c.services||[]).map(function(s){
@@ -648,7 +655,15 @@ window.__startApp = function(){
         scoreSets.push(r.scores.map(function(s){ return s.src; }));
         if(!r.hymn && !r.bible) mid='';
         scoreHtml='<div class="scorerow">'+r.scores.map(function(s,k){
-          return '<span class="chip tap score" data-score="'+si+'" data-idx="'+k+'">♪ '+esc(s.title)+'</span>';
+          /* 악보 칩 + 음원 듣기 버튼을 한 쌍으로 묶습니다.
+             s.audio 가 있으면 그 영상으로, 없으면 유튜브에서 곡 제목을 찾아 줍니다. */
+          var url=s.audio||('https://www.youtube.com/results?search_query='+
+                            encodeURIComponent(s.title.replace(/\s*\(.*?\)\s*/g,' ').trim()+' 찬양'));
+          return '<span class="scorepair">'+
+                   '<span class="chip tap score" data-score="'+si+'" data-idx="'+k+'">♪ '+esc(s.title)+'</span>'+
+                   '<a class="chip play'+(s.audio?'':' find')+'" href="'+esc(url)+
+                     '" target="_blank" rel="noopener">'+(s.audio?'▶ 듣기':'▶ 찾기')+'</a>'+
+                 '</span>';
         }).join('')+'</div>';
       }
       return '<li><span class="part">'+esc(r.part)+'</span><span class="mid">'+mid+'</span>'+
@@ -659,6 +674,15 @@ window.__startApp = function(){
         openLb(scoreSets[+el.getAttribute('data-score')], +el.getAttribute('data-idx'));
       };
     });
+
+    /* 악보 미리 받아두기
+       예배당에서 인터넷이 약해도 악보가 뜨도록, 주보를 열면 그 주 악보를
+       조용히 내려받아 둡니다. 서비스워커가 받아서 저장해 둡니다. */
+    if(scoreSets.length && !window.__pf[b.date]){
+      window.__pf[b.date]=1;
+      var pf=[]; scoreSets.forEach(function(a){ a.forEach(function(u){ pf.push(u); }); });
+      setTimeout(function(){ pf.forEach(function(u){ try{ fetch(u); }catch(e){} }); }, 1500);
+    }
 
     $('#memoPrompt').textContent=b.memoPrompt||'';
     var mk='memo:'+b.date, ta=$('#memo');

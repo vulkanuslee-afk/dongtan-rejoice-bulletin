@@ -26,6 +26,7 @@ window.BULLETINS = {
     tel: "010-4951-3663",
     site: "https://www.rejoicech.kr",
     youtube: "https://www.youtube.com/channel/UC-nKvEuTCQnyggrAWuiyEMA",
+    sermonsUrl: "https://www.youtube.com/channel/UC-nKvEuTCQnyggrAWuiyEMA/streams",
 
     services: [
       { name: "주일예배", time: "오전 11:00", note: "가족예배 · 세대통합" },
@@ -123,6 +124,16 @@ window.BULLETINS = {
        종이 주보에 인쇄돼 있어도 앱에는 빼 주세요.
      · 날짜가 가장 최근인 주보가 "이번 주"로 자동 표시됩니다.
      · 새 주보는 이 list 의 맨 위에 추가합니다.
+
+     · 찬양 옆 ▶ 버튼
+       scores 에 audio: "유튜브 주소" 를 넣으면 ▶ 듣기 로 그 영상이 열립니다.
+       안 넣어도 괜찮습니다. 그러면 ▶ 찾기 가 되어 유튜브에서 곡 제목을 찾아 줍니다.
+
+     · 설교 영상
+       sermon.youtube 에 주일예배 실황 주소를 넣으면 "설교 영상" 버튼이 켜집니다.
+       비워 두면 교회 채널의 주일예배 목록으로 가는 "지난 설교 보기" 가 대신 나옵니다.
+       주일 실황은 보통 예배가 끝난 뒤에 올라오니, 그 주에는 비워 두었다가
+       나중에 채워 넣으면 됩니다.
      ──────────────────────────────────────────────────────────── */
   list: [
     {
@@ -142,14 +153,14 @@ window.BULLETINS = {
         { part: "묵상의 시간", by: "다 같 이" },
         { part: "공동체 인사", by: "다 같 이" },
         { part: "찬양",       by: "다 같 이",
-          scores: [ { title: "주가 일하시네", src: "scores/2026-12-13/01.jpg" } ] },
+          scores: [ { title: "주가 일하시네", audio: "https://www.youtube.com/watch?v=Ib0cEWwtHM0", src: "scores/2026-12-13/01.jpg" } ] },
         { part: "사도신경",   by: "다 같 이" },
         { part: "공동기도문", by: "다 같 이" },
         { part: "말씀 나눔",  by: "김경환 목사", bible: "마태복음 1:18-25",
           note: "하나님이 우리와 함께 계시다" },
         { part: "결단의 기도", by: "다 같 이" },
         { part: "응답찬양",   by: "다 같 이",
-          scores: [ { title: "하나님의 부르심", src: "scores/2026-12-13/02.jpg" } ] },
+          scores: [ { title: "하나님의 부르심", audio: "https://www.youtube.com/watch?v=tl-ZLufM4gM", src: "scores/2026-12-13/02.jpg" } ] },
         { part: "축복기도",   by: "김경환 목사" },
         { part: "공동체 소식", by: "김경환 목사" }
       ],
@@ -206,20 +217,20 @@ window.BULLETINS = {
         title: "흘러가는 감사, 말할 수 없는 선물",
         text: "고린도후서 9:11-15",
         preacher: "김경환 목사",
-        youtube: ""
+        youtube: "https://www.youtube.com/watch?v=TJkZSxBoo2c"
       },
 
       order: [
         { part: "묵상의 시간", by: "다 같 이" },
         { part: "공동체 인사", by: "다 같 이" },
         { part: "찬양",       by: "다 같 이",
-          scores: [ { title: "함께 지어져 가네", src: "scores/2026-11-29/01.jpg" } ] },
+          scores: [ { title: "함께 지어져 가네", audio: "https://www.youtube.com/watch?v=G2PRZbXUb1c", src: "scores/2026-11-29/01.jpg" } ] },
         { part: "사도신경",   by: "다 같 이" },
         { part: "공동기도문", by: "다 같 이" },
         { part: "말씀 나눔",  by: "김경환 목사", bible: "고린도후서 9:11-15",
           note: "흘러가는 감사, 말할 수 없는 선물" },
         { part: "응답찬양",   by: "다 같 이",
-          scores: [ { title: "은혜", src: "scores/2026-11-29/02.jpg" } ] },
+          scores: [ { title: "은혜", audio: "https://www.youtube.com/watch?v=YTE7W2DOK8U", src: "scores/2026-11-29/02.jpg" } ] },
         { part: "축복기도",   by: "김경환 목사" },
         { part: "공동체 소식", by: "김경환 목사" }
       ],
@@ -272,7 +283,7 @@ window.BULLETINS = {
         title: "감사는 공동체를 강하게 한다",
         text: "빌립보서 4:4-9",
         preacher: "김경환 목사",
-        youtube: ""
+        youtube: "https://www.youtube.com/watch?v=Mt6X06xq0R8"
       },
 
       order: [
@@ -281,14 +292,14 @@ window.BULLETINS = {
         { part: "찬양",       by: "다 같 이", note: "모든 지각에 뛰어나신 · 주 안에 있는 나에게",
           /* 악보는 scores/<날짜>/ 에 넣고 여기에 적으면 '♪' 칩이 생깁니다 */
           scores: [
-            { title: "모든 지각에 뛰어나신", src: "scores/2026-11-22/01.jpg" },
-            { title: "주 안에 있는 나에게 (370장)", src: "scores/2026-11-22/02.jpg" }
+            { title: "모든 지각에 뛰어나신", audio: "https://www.youtube.com/watch?v=M-o77tyzu1Q", src: "scores/2026-11-22/01.jpg" },
+            { title: "주 안에 있는 나에게 (370장)", audio: "https://www.youtube.com/watch?v=pPXkL3kjgPY", src: "scores/2026-11-22/02.jpg" }
           ] },
         { part: "사도신경",   by: "다 같 이" },
         { part: "공동기도문", by: "다 같 이" },
         { part: "말씀 나눔",  by: "김경환 목사", bible: "빌립보서 4:4-9", note: "감사는 공동체를 강하게 한다" },
         { part: "응답찬양",   by: "다 같 이", note: "감사",
-          scores: [ { title: "감사", src: "scores/2026-11-22/03.jpg" } ] },
+          scores: [ { title: "감사", audio: "https://www.youtube.com/watch?v=WJCk35xzHFM", src: "scores/2026-11-22/03.jpg" } ] },
         { part: "축복기도",   by: "김경환 목사" },
         { part: "공동체 소식", by: "김경환 목사" }
       ],
@@ -340,7 +351,7 @@ window.BULLETINS = {
         title: "감사는 기억이다",
         text: "시편 136:23-26",
         preacher: "김경환 목사",
-        youtube: ""
+        youtube: "https://www.youtube.com/watch?v=qKootu0tGPY"
       },
 
       order: [
@@ -404,7 +415,7 @@ window.BULLETINS = {
         title: "감사하는 교회의 표시",
         text: "골로새서 3:15-17",
         preacher: "김경환 목사",
-        youtube: ""
+        youtube: "https://www.youtube.com/watch?v=slEvsXaGQe4"
       },
 
       order: [
