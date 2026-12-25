@@ -71,7 +71,45 @@ img{max-width:100%}
 .hero:before{content:""; position:absolute; inset:0;
   background:linear-gradient(175deg, rgba(31,80,56,.48) 0%, rgba(28,74,52,.70) 45%, rgba(16,48,33,.94) 100%)}
 .hero .inner{text-shadow:0 1px 10px rgba(8,30,20,.55)}
-.hero .inner{position:relative; max-width:var(--maxw); margin:0 auto; padding:18px 16px 20px}
+.hero .inner{position:relative; z-index:2; max-width:var(--maxw); margin:0 auto; padding:18px 16px 20px}
+
+/* ===== 성탄 절기 옷 =====
+   bulletins.js 의 church.season 기간(from~to) 안에서만 body 에 xmas 가 붙습니다.
+   기간이 지나면 저절로 평소 모습으로 돌아갑니다. */
+body.xmas .hero:before{
+  background:linear-gradient(175deg, rgba(30,78,55,.56) 0%, rgba(24,66,46,.74) 45%, rgba(12,40,28,.95) 100%)}
+body.xmas .hero:after{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  /* 앞줄(가깝고 큰 눈) 200px 타일, 뒷줄(멀고 작은 눈) 320px 타일 — 서로 다른 속도로 보입니다 */
+  background-image:
+    radial-gradient(circle 3.6px at 24px 18px,  rgba(255,255,255,.95), rgba(255,255,255,0)),
+    radial-gradient(circle 2.8px at 142px 66px, rgba(255,255,255,.88), rgba(255,255,255,0)),
+    radial-gradient(circle 3.2px at 78px 134px, rgba(255,255,255,.92), rgba(255,255,255,0)),
+    radial-gradient(circle 2.4px at 178px 182px,rgba(255,255,255,.80), rgba(255,255,255,0)),
+    radial-gradient(circle 2.2px at 250px 96px, rgba(255,255,255,.70), rgba(255,255,255,0)),
+    radial-gradient(circle 2.6px at 58px 252px, rgba(255,255,255,.72), rgba(255,255,255,0)),
+    radial-gradient(circle 1.8px at 300px 20px, rgba(255,255,255,.62), rgba(255,255,255,0));
+  background-size:200px 200px, 200px 200px, 200px 200px,
+                  320px 320px, 320px 320px, 320px 320px, 320px 320px;
+  animation:xsnow 20s linear infinite}
+@keyframes xsnow{
+  from{background-position:0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0}
+  to  {background-position:10px 200px, -8px 200px, 5px 200px,
+                           -16px 320px, 12px 320px, -9px 320px, 6px 320px}}
+@media (prefers-reduced-motion:reduce){ body.xmas .hero:after{animation:none} }
+
+.xribbon{display:none; margin:0 0 10px; font-size:12.5px; font-weight:800;
+  letter-spacing:.14em; color:#f0d7a0}
+body.xmas .xribbon{display:block}
+
+#xmasCard{display:none; border:2px solid var(--gold);
+  background:linear-gradient(145deg, var(--soft2) 0%, var(--card) 100%)}
+body.xmas #xmasCard{display:block}
+#xmasCard h2{color:var(--gold)}
+#xmasCard .xverse{margin:2px 0 6px; font-size:17.5px; line-height:1.62; font-weight:600; color:var(--ink)}
+#xmasCard .xref{margin:0 0 12px; font-size:13px; font-weight:800; color:var(--gold)}
+#xmasCard .xnote{margin:0; font-size:14.5px; line-height:1.6; padding-top:12px;
+  border-top:1px dashed var(--line); color:var(--ink)}
 .logochip{background:#fbf8f1; border-radius:14px; padding:8px 12px; display:inline-flex; align-items:center;
   box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .logochip img{height:44px; display:block}
@@ -281,6 +319,7 @@ textarea{min-height:92px; resize:vertical}
 
 <header class="hero">
   <div class="inner">
+    <p class="xribbon">✦ 성탄을 축하합니다 ✦</p>
     <span class="logochip"><img src="assets/logo.png" alt="동탄즐거운교회" /></span>
     <p class="denom" id="denom"></p>
     <p class="church" id="churchName">교회</p>
@@ -295,6 +334,12 @@ textarea{min-height:92px; resize:vertical}
 
   <!-- 주보 -->
   <section class="sec on" id="sec-home">
+    <div class="card" id="xmasCard">
+      <h2>✦ <span id="xTitle"></span></h2>
+      <p class="xverse" id="xVerse"></p>
+      <p class="xref" id="xRef"></p>
+      <p class="xnote" id="xNote"></p>
+    </div>
     <div class="card lead">
       <h2><img class="ic" src="assets/ic-bible.png?v=2" alt="" />이번 주 말씀</h2>
       <p class="bigtext" id="hSermonTitle">—</p>
@@ -579,6 +624,20 @@ window.__startApp = function(){
     sel.value=idx;
     sel.onchange=function(){ idx=+sel.value; render(); window.scrollTo(0,0); };
     sel.parentNode.style.display = list.length>1 ? '' : 'none';
+
+    /* 절기 옷 (성탄 등) — church.season 의 from~to 안에서만 켜집니다 */
+    var se=c.season, today=new Date(), ymd=today.getFullYear()+'-'+
+      ('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
+    if(se && (!se.from || ymd>=se.from) && (!se.to || ymd<=se.to)){
+      document.body.classList.add('xmas');
+      $('#xTitle').textContent=se.title||'';
+      $('#xVerse').textContent=se.verse?'“'+se.verse+'”':'';
+      $('#xRef').textContent=se.verseRef||'';
+      $('#xNote').textContent=se.note||'';
+      $('#xNote').style.display=se.note?'':'none';
+    } else {
+      document.body.classList.remove('xmas');
+    }
 
     /* 홈 */
     var sm=b.sermon||{};
