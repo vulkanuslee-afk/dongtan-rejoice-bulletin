@@ -76,17 +76,38 @@ img{max-width:100%}
 /* ===== 성탄 절기 옷 =====
    bulletins.js 의 church.season 기간(from~to) 안에서만 body 에 xmas 가 붙습니다.
    기간이 지나면 저절로 평소 모습으로 돌아갑니다. */
-body.xmas{--xred:#A8232B; --xred-soft:#FCEFEE; --xred-line:#E7BFBD}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) body.xmas{--xred:#F0999B; --xred-soft:#2A1B1C; --xred-line:#5A3335}
+/* 성탄 바탕색 — 베이지 대신 따뜻한 붉은 크림으로 갈아입습니다.
+   글 바탕(카드)은 흰색 그대로 두어 어르신 가독성은 건드리지 않습니다. */
+body.xmas{
+  --xred:#A8232B; --xred-soft:#FCEFEE; --xred-line:#E7BFBD;
+  --xtape:linear-gradient(90deg, #A8232B 0%, #C33A35 22%, #D9B055 50%, #2F6B4C 78%, #A8232B 100%);
+  --bg:#F2D9D3; --card:#ffffff; --line:#E8CFC9;
+  --soft:#FBECE8; --soft2:#F8EFE1;
+  --shadow:0 1px 2px rgba(140,36,40,.07), 0 12px 30px rgba(140,36,40,.12);
 }
-:root[data-theme="dark"] body.xmas{--xred:#F0999B; --xred-soft:#2A1B1C; --xred-line:#5A3335}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body.xmas{
+    --xred:#F0999B; --xred-soft:#2A1B1C; --xred-line:#5A3335;
+    --bg:#17100F; --card:#231918; --line:#3A2A28;
+    --soft:#2A1D1C; --soft2:#2A2420;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 12px 30px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"] body.xmas{
+  --xred:#F0999B; --xred-soft:#2A1B1C; --xred-line:#5A3335;
+  --bg:#17100F; --card:#231918; --line:#3A2A28;
+  --soft:#2A1D1C; --soft2:#2A2420;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 12px 30px rgba(0,0,0,.45);
+}
 
 /* 히어로 맨 위 성탄 띠 — 빨강·금·초록 */
-.xstripe{display:none; height:6px;
-  background:linear-gradient(90deg, #A8232B 0%, #C33A35 22%, #D9B055 50%, #2F6B4C 78%, #A8232B 100%)}
+.xstripe{display:none; height:6px; background:var(--xtape)}
 body.xmas .xstripe{display:block}
 body.xmas .blabel{background:#A8232B; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.28)}
+/* 아래 메뉴 바 위에도 같은 띠 */
+body.xmas .tabbar{border-top-width:0}
+body.xmas .tabbar:before{content:""; position:absolute; top:0; left:0; right:0; height:4px;
+  background:var(--xtape)}
 
 body.xmas .hero:before{
   background:linear-gradient(175deg, rgba(30,78,55,.56) 0%, rgba(24,66,46,.74) 45%, rgba(12,40,28,.95) 100%)}
@@ -119,7 +140,7 @@ body.xmas .xribbon{display:block}
 body.xmas #xmasCard{display:block}
 /* 카드 위쪽에 같은 성탄 띠를 한 번 더 */
 #xmasCard:before{content:""; position:absolute; top:0; left:0; right:0; height:5px;
-  background:linear-gradient(90deg, #A8232B 0%, #C33A35 22%, #D9B055 50%, #2F6B4C 78%, #A8232B 100%)}
+  background:var(--xtape)}
 #xmasCard h2{color:var(--xred); margin-top:4px}
 #xmasCard h2 .star{color:var(--gold)}
 #xmasCard .xverse{margin:2px 0 6px; font-size:17.5px; line-height:1.62; font-weight:600; color:var(--ink)}
@@ -647,6 +668,8 @@ window.__startApp = function(){
       ('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
     if(se && (!se.from || ymd>=se.from) && (!se.to || ymd<=se.to)){
       document.body.classList.add('xmas');
+      var tc=document.querySelector('meta[name="theme-color"]');
+      if(tc) tc.setAttribute('content','#8E1F26');   /* 폰 상단 바도 성탄 빨강으로 */
       $('#xTitle').textContent=se.title||'';
       $('#xVerse').textContent=se.verse?'“'+se.verse+'”':'';
       $('#xRef').textContent=se.verseRef||'';
@@ -654,6 +677,8 @@ window.__startApp = function(){
       $('#xNote').style.display=se.note?'':'none';
     } else {
       document.body.classList.remove('xmas');
+      var tc0=document.querySelector('meta[name="theme-color"]');
+      if(tc0) tc0.setAttribute('content','#2f6b4c');
     }
 
     /* 홈 */
