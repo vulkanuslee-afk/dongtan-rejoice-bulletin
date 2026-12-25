@@ -462,16 +462,8 @@ body.xmas .chtitle{color:var(--xred)}
       <h2>공동체 소식</h2>
       <div id="nList"></div>
     </div>
-    <div class="card" id="nVideoCard">
-      <h2>✦ <span id="vTitle"></span></h2>
-      <p class="sub" id="vNote"></p>
-      <div class="vidwrap"><video id="vPlayer" controls preload="none" playsinline></video></div>
-    </div>
-    <div class="card" id="nPhotoCard">
-      <h2 id="nPhotoTitle">교회 사진</h2>
-      <p class="sub">사진을 누르면 크게 볼 수 있어요.</p>
-      <div class="photos" id="nPhotos"></div>
-    </div>
+    <!-- 교회 근황(사진·영상) — 어느 회차를 보고 있든 뚝같이 보입니다 -->
+    <div id="nAlbums"></div>
     <div class="card">
       <h2>이번 주 일정</h2>
       <div id="nCal"></div>
@@ -625,7 +617,7 @@ window.__startApp = function(){
      브라우저의 loading="lazy" 는 이 화면에서 동작하지 않아(사진이 끝내 안 뜸)
      직접 켜 주는 방식으로 바꿨습니다. */
   function loadPhotos(){
-    Array.prototype.forEach.call(document.querySelectorAll('#nPhotos img[data-src]'), function(el){
+    Array.prototype.forEach.call(document.querySelectorAll('#nAlbums img[data-src]'), function(el){
       el.src=el.getAttribute('data-src');
       el.removeAttribute('data-src');
     });
@@ -656,6 +648,61 @@ window.__startApp = function(){
   }
   var idx=currentIndex();
   window.__pf = window.__pf || {};   /* 같은 주보 악보를 두 번 내려받지 않게 */
+
+  /* ════ 교회 근황 (사진·영상) ════
+     사진과 영상은 "근황"이라, 지난 회차를 열어봐도 뚝같이 보입니다.
+     넣는 곳은 그대로입니다 — 사진을 찍은 그 주 주보 블록의 photos / video 에
+     넣으면, 여기에 날짜순으로 저절로 모입니다.
+     화면이 너무 길어지지 않게 최근 ALBUM_MAX 번까지만 보여 줍니다. */
+  var ALBUM_MAX = 4;
+  function renderAlbums(){
+    var albums=list.filter(function(x){
+      return (x.photos && x.photos.length) || (x.video && x.video.src);
+    }).slice(0, ALBUM_MAX);
+
+    /* 회차를 바꿔도 내용이 같으면 다시 그리지 않습니다.
+       (다시 그리면 보던 영상이 처음으로 돌아갑니다) */
+    var key=albums.map(function(a){ return a.date; }).join(',');
+    if(window.__albumKey===key) return;
+    window.__albumKey=key;
+    window.__albums=[];
+
+    var html=albums.map(function(a,ai){
+      var when=fmtDate(a.date), out='';
+      if(a.video && a.video.src){
+        /* 누르기 전까지는 영상을 내려받지 않습니다 (preload="none") */
+        out+='<div class="card">'+
+          '<h2>✦ '+esc(a.video.title||'영상')+'</h2>'+
+          '<p class="sub">'+esc(when)+(a.video.note?' · '+esc(a.video.note):'')+'</p>'+
+          '<div class="vidwrap"><video controls preload="none" playsinline'+
+            (a.video.poster?' poster="'+esc(a.video.poster)+'"':'')+
+            ' src="'+esc(a.video.src)+'"></video></div></div>';
+      }
+      var ps=(a.photos||[]).map(function(p){ return typeof p==='string' ? {src:p} : p; });
+      if(ps.length){
+        window.__albums[ai]={
+          src: ps.map(function(p){ return p.src; }),
+          cap: ps.map(function(p){ return p.cap||''; })
+        };
+        out+='<div class="card">'+
+          '<h2>'+esc(a.photosTitle||'교회 사진')+' ('+ps.length+'장)</h2>'+
+          '<p class="sub">'+esc(when)+' · 사진을 누르면 크게 볼 수 있어요.</p>'+
+          '<div class="photos">'+ps.map(function(p,i){
+            return '<img data-src="'+esc(p.src)+'" alt="'+esc(p.cap||('교회 사진 '+(i+1)))+
+                   '" data-al="'+ai+'" data-ph="'+i+'" />';
+          }).join('')+'</div></div>';
+      }
+      return out;
+    }).join('');
+
+    $('#nAlbums').innerHTML=html;
+    Array.prototype.forEach.call($('#nAlbums').querySelectorAll('[data-ph]'), function(el){
+      el.onclick=function(){
+        var a=window.__albums[+el.getAttribute('data-al')];
+        openLb(a.src, +el.getAttribute('data-ph'), a.cap);
+      };
+    });
+  }
 
   function render(){
     var b=list[idx], c=D.church;
@@ -819,32 +866,9 @@ window.__startApp = function(){
       return '<div class="cal"><b>'+esc(x.when)+'</b><span>'+esc(x.what)+'</span></div>';
     }).join(''):'<p class="sub">등록된 일정이 없습니다.</p>';
 
-    /* 영상 — b.video 가 있을 때만 나옵니다. 누르기 전에는 내려받지 않습니다. */
-    var vd=b.video, vp=$('#vPlayer');
-    if(vd && vd.src){
-      $('#nVideoCard').style.display='';
-      $('#vTitle').textContent=vd.title||'영상';
-      $('#vNote').textContent=vd.note||'';
-      $('#vNote').style.display=vd.note?'':'none';
-      if(vp.getAttribute('src')!==vd.src){ vp.pause(); vp.setAttribute('src', vd.src); }
-      if(vd.poster) vp.setAttribute('poster', vd.poster); else vp.removeAttribute('poster');
-    } else { $('#nVideoCard').style.display='none'; vp.pause(); vp.removeAttribute('src'); }
-
-    /* 사진 — "경로.jpg" 만 써도 되고, { src:"경로.jpg", cap:"설명" } 으로 설명을 붙여도 됩니다 */
-    var photos=(b.photos||[]).map(function(p){ return typeof p==='string' ? {src:p} : p; });
-    if(photos.length){
-      var psrc=photos.map(function(p){ return p.src; });
-      var pcap=photos.map(function(p){ return p.cap||''; });
-      $('#nPhotoCard').style.display='';
-      $('#nPhotoTitle').textContent=(b.photosTitle||'교회 사진')+' ('+photos.length+'장)';
-      $('#nPhotos').innerHTML=photos.map(function(p,i){
-        return '<img data-src="'+esc(p.src)+'" alt="'+esc(p.cap||('교회 사진 '+(i+1)))+'" data-ph="'+i+'" />';
-      }).join('');
-      Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function(el){
-        el.onclick=function(){ openLb(psrc, +el.getAttribute('data-ph'), pcap); };
-      });
-      if($('#sec-news').classList.contains('on')) loadPhotos();
-    } else { $('#nPhotoCard').style.display='none'; }
+    /* 교회 근황(사진·영상) — 선택한 회차와 상관없이 뚝같이 보입니다 */
+    renderAlbums();
+    if($('#sec-news').classList.contains('on')) loadPhotos();
 
     /* 섬김 */
     $('#sAccts').innerHTML=(c.accounts||[]).map(function(a){
