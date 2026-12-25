@@ -285,6 +285,10 @@ textarea{min-height:92px; resize:vertical}
 .vidwrap{margin-top:4px; border-radius:14px; overflow:hidden; background:#000}
 .vidwrap video{display:block; width:100%; height:auto}
 .chtitle{margin:0 0 8px; font-size:19px; font-weight:800; color:var(--brand)}
+.seclabel{margin:22px 6px 10px; font-size:17px; font-weight:800; letter-spacing:.02em;
+  color:var(--brand); display:flex; align-items:center; gap:9px}
+.seclabel:after{content:""; flex:1 1 auto; height:2px; border-radius:2px; background:var(--line)}
+body.xmas .seclabel{color:var(--xred)}
 body.xmas .chtitle{color:var(--xred)}
 
 .names{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px}
@@ -462,7 +466,8 @@ body.xmas .chtitle{color:var(--xred)}
       <h2>공동체 소식</h2>
       <div id="nList"></div>
     </div>
-    <!-- 교회 근황(사진·영상) — 어느 회차를 보고 있든 뚝같이 보입니다 -->
+    <!-- 함께한 시간(사진·영상) — 어느 회차를 보고 있든 똑같이 보입니다 -->
+    <p class="seclabel" id="albumLabel">함께한 시간</p>
     <div id="nAlbums"></div>
     <div class="card">
       <h2>이번 주 일정</h2>
@@ -649,8 +654,8 @@ window.__startApp = function(){
   var idx=currentIndex();
   window.__pf = window.__pf || {};   /* 같은 주보 악보를 두 번 내려받지 않게 */
 
-  /* ════ 교회 근황 (사진·영상) ════
-     사진과 영상은 "근황"이라, 지난 회차를 열어봐도 뚝같이 보입니다.
+  /* ════ 함께한 시간 (사진·영상) ════
+     사진과 영상은 "함께한 시간"이라, 지난 회차를 열어봐도 똑같이 보입니다.
      넣는 곳은 그대로입니다 — 사진을 찍은 그 주 주보 블록의 photos / video 에
      넣으면, 여기에 날짜순으로 저절로 모입니다.
      화면이 너무 길어지지 않게 최근 ALBUM_MAX 번까지만 보여 줍니다. */
@@ -696,6 +701,7 @@ window.__startApp = function(){
     }).join('');
 
     $('#nAlbums').innerHTML=html;
+    $('#albumLabel').style.display=html?'':'none';
     Array.prototype.forEach.call($('#nAlbums').querySelectorAll('[data-ph]'), function(el){
       el.onclick=function(){
         var a=window.__albums[+el.getAttribute('data-al')];
@@ -866,7 +872,7 @@ window.__startApp = function(){
       return '<div class="cal"><b>'+esc(x.when)+'</b><span>'+esc(x.what)+'</span></div>';
     }).join(''):'<p class="sub">등록된 일정이 없습니다.</p>';
 
-    /* 교회 근황(사진·영상) — 선택한 회차와 상관없이 뚝같이 보입니다 */
+    /* 함께한 시간(사진·영상) — 선택한 회차와 상관없이 똑같이 보입니다 */
     renderAlbums();
     if($('#sec-news').classList.contains('on')) loadPhotos();
 
