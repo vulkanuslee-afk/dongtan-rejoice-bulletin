@@ -160,7 +160,7 @@ window.BULLETINS = {
         title: "우리 삶 가운데 찾아오신 예수님",
         text: "요한복음 1:14",
         preacher: "김경환 목사",
-        youtube: ""
+        youtube: "https://www.youtube.com/watch?v=stXXDAlcqBo"
       },
 
       order: [
