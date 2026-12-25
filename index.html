@@ -269,7 +269,7 @@ textarea{min-height:92px; resize:vertical}
 .photos img{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:13px;
   display:block; cursor:pointer; background:var(--soft2)}
 .photos img:active{transform:scale(.985)}
-.lb{position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.94); display:none; flex-direction:column}
+.lb{position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.985); display:none; flex-direction:column}
 .lb.on{display:flex}
 .lbtop{display:flex; justify-content:flex-end; padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
 .lb img{flex:1 1 auto; width:100%; min-height:0; object-fit:contain}
@@ -278,6 +278,14 @@ textarea{min-height:92px; resize:vertical}
 .lbbtn{background:rgba(255,255,255,.18); border:0; color:#fff; font-size:26px; font-weight:800;
   width:68px; height:54px; border-radius:15px; line-height:1}
 .lbcount{color:#fff; font-size:16px; font-weight:700}
+.lbcap{margin:0; padding:0 18px; color:#fff; font-size:16px; font-weight:700;
+  text-align:center; line-height:1.5; min-height:1.5em}
+
+/* ===== 영상 ===== */
+.vidwrap{margin-top:4px; border-radius:14px; overflow:hidden; background:#000}
+.vidwrap video{display:block; width:100%; height:auto}
+.chtitle{margin:0 0 8px; font-size:19px; font-weight:800; color:var(--brand)}
+body.xmas .chtitle{color:var(--xred)}
 
 .names{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px}
 .name{background:var(--soft2); border:1px solid var(--line); border-radius:999px;
@@ -454,8 +462,13 @@ textarea{min-height:92px; resize:vertical}
       <h2>공동체 소식</h2>
       <div id="nList"></div>
     </div>
+    <div class="card" id="nVideoCard">
+      <h2>✦ <span id="vTitle"></span></h2>
+      <p class="sub" id="vNote"></p>
+      <div class="vidwrap"><video id="vPlayer" controls preload="none" playsinline></video></div>
+    </div>
     <div class="card" id="nPhotoCard">
-      <h2>교회 사진</h2>
+      <h2 id="nPhotoTitle">교회 사진</h2>
       <p class="sub">사진을 누르면 크게 볼 수 있어요.</p>
       <div class="photos" id="nPhotos"></div>
     </div>
@@ -547,6 +560,7 @@ textarea{min-height:92px; resize:vertical}
 <div class="lb" id="lb">
   <div class="lbtop"><button class="lbbtn" id="lbClose" aria-label="닫기">&times;</button></div>
   <img id="lbImg" alt="교회 사진" />
+  <p class="lbcap" id="lbCap"></p>
   <div class="lbbar">
     <button class="lbbtn" id="lbPrev" aria-label="이전 사진">&#8249;</button>
     <span class="lbcount" id="lbCount"></span>
@@ -618,15 +632,16 @@ window.__startApp = function(){
   }
 
   /* 사진 크게 보기 */
-  var lbList=[], lbIdx=0;
+  var lbList=[], lbCaps=[], lbIdx=0;
   function drawLb(){
     $('#lbImg').src=lbList[lbIdx];
+    $('#lbCap').textContent=lbCaps[lbIdx]||'';
     $('#lbCount').textContent=(lbIdx+1)+' / '+lbList.length;
     var many=lbList.length>1 ? '' : 'hidden';
     $('#lbPrev').style.visibility=many;
     $('#lbNext').style.visibility=many;
   }
-  function openLb(list, i){ lbList=list; lbIdx=i; drawLb(); $('#lb').classList.add('on'); }
+  function openLb(list, i, caps){ lbList=list; lbCaps=caps||[]; lbIdx=i; drawLb(); $('#lb').classList.add('on'); }
   function closeLb(){ $('#lb').classList.remove('on'); $('#lbImg').removeAttribute('src'); }
   /* 악보를 손가락으로 확대할 때 실수로 닫히지 않도록, 닫기는 × 버튼으로만 */
   $('#lbClose').onclick=closeLb;
@@ -756,12 +771,15 @@ window.__startApp = function(){
         scoreSets.push(r.scores.map(function(s){ return s.src; }));
         if(!r.hymn && !r.bible) mid='';
         scoreHtml='<div class="scorerow">'+r.scores.map(function(s,k){
-          /* 악보 칩 + 음원 듣기 버튼을 한 쌍으로 묶습니다.
+          /* 곡 이름 칩 + 음원 듣기 버튼을 한 쌍으로 묶습니다.
+             s.src(악보 이미지)가 있어야 눌러서 악보가 열립니다. 없으면 이름만 보여 줍니다.
              s.audio 가 있으면 그 영상으로, 없으면 유튜브에서 곡 제목을 찾아 줍니다. */
           var url=s.audio||('https://www.youtube.com/results?search_query='+
                             encodeURIComponent(s.title.replace(/\s*\(.*?\)\s*/g,' ').trim()+' 찬양'));
-          return '<span class="scorepair">'+
-                   '<span class="chip tap score" data-score="'+si+'" data-idx="'+k+'">♪ '+esc(s.title)+'</span>'+
+          var chip = s.src
+            ? '<span class="chip tap score" data-score="'+si+'" data-idx="'+k+'">♪ '+esc(s.title)+'</span>'
+            : '<span class="chip score">♪ '+esc(s.title)+'</span>';
+          return '<span class="scorepair">'+chip+
                    '<a class="chip play'+(s.audio?'':' find')+'" href="'+esc(url)+
                      '" target="_blank" rel="noopener">'+(s.audio?'▶ 듣기':'▶ 찾기')+'</a>'+
                  '</span>';
@@ -781,7 +799,7 @@ window.__startApp = function(){
        조용히 내려받아 둡니다. 서비스워커가 받아서 저장해 둡니다. */
     if(scoreSets.length && !window.__pf[b.date]){
       window.__pf[b.date]=1;
-      var pf=[]; scoreSets.forEach(function(a){ a.forEach(function(u){ pf.push(u); }); });
+      var pf=[]; scoreSets.forEach(function(a){ a.forEach(function(u){ if(u) pf.push(u); }); });
       setTimeout(function(){ pf.forEach(function(u){ try{ fetch(u); }catch(e){} }); }, 1500);
     }
 
@@ -801,14 +819,29 @@ window.__startApp = function(){
       return '<div class="cal"><b>'+esc(x.when)+'</b><span>'+esc(x.what)+'</span></div>';
     }).join(''):'<p class="sub">등록된 일정이 없습니다.</p>';
 
-    var photos=b.photos||[];
+    /* 영상 — b.video 가 있을 때만 나옵니다. 누르기 전에는 내려받지 않습니다. */
+    var vd=b.video, vp=$('#vPlayer');
+    if(vd && vd.src){
+      $('#nVideoCard').style.display='';
+      $('#vTitle').textContent=vd.title||'영상';
+      $('#vNote').textContent=vd.note||'';
+      $('#vNote').style.display=vd.note?'':'none';
+      if(vp.getAttribute('src')!==vd.src){ vp.pause(); vp.setAttribute('src', vd.src); }
+      if(vd.poster) vp.setAttribute('poster', vd.poster); else vp.removeAttribute('poster');
+    } else { $('#nVideoCard').style.display='none'; vp.pause(); vp.removeAttribute('src'); }
+
+    /* 사진 — "경로.jpg" 만 써도 되고, { src:"경로.jpg", cap:"설명" } 으로 설명을 붙여도 됩니다 */
+    var photos=(b.photos||[]).map(function(p){ return typeof p==='string' ? {src:p} : p; });
     if(photos.length){
+      var psrc=photos.map(function(p){ return p.src; });
+      var pcap=photos.map(function(p){ return p.cap||''; });
       $('#nPhotoCard').style.display='';
+      $('#nPhotoTitle').textContent=(b.photosTitle||'교회 사진')+' ('+photos.length+'장)';
       $('#nPhotos').innerHTML=photos.map(function(p,i){
-        return '<img data-src="'+esc(p)+'" alt="교회 사진 '+(i+1)+'" data-ph="'+i+'" />';
+        return '<img data-src="'+esc(p.src)+'" alt="'+esc(p.cap||('교회 사진 '+(i+1)))+'" data-ph="'+i+'" />';
       }).join('');
       Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function(el){
-        el.onclick=function(){ openLb(photos, +el.getAttribute('data-ph')); };
+        el.onclick=function(){ openLb(psrc, +el.getAttribute('data-ph'), pcap); };
       });
       if($('#sec-news').classList.contains('on')) loadPhotos();
     } else { $('#nPhotoCard').style.display='none'; }
@@ -894,6 +927,7 @@ window.__startApp = function(){
 
     box.innerHTML=
       '<div class="card lead">'+
+        (ch.title?'<h2 class="chtitle">'+esc(ch.title)+'</h2>':'')+
         '<p class="verseref">'+esc(ch.verseRef||'')+(ch.verse?'':'<span class="tag">개역한글</span>')+'</p>'+
         '<div id="chVerse" class="verse">'+(ch.verse?esc(ch.verse):'<span class="loading">본문을 불러오는 중…</span>')+'</div>'+
         '<div class="btns"><button class="btn" id="chCopy">말씀 복사</button></div>'+
