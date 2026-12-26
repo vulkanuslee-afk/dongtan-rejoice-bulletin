@@ -369,7 +369,7 @@ body.xmas .chtitle{color:var(--xred)}
 <header class="hero">
   <div class="xstripe"></div>
   <div class="inner">
-    <p class="xribbon">✦ 성탄을 축하합니다 ✦</p>
+    <p class="xribbon" id="xRibbon"></p>
     <span class="logochip"><img src="assets/logo.png" alt="동탄즐거운교회" /></span>
     <p class="denom" id="denom"></p>
     <p class="church" id="churchName">교회</p>
@@ -738,6 +738,10 @@ window.__startApp = function(){
       document.body.classList.add('xmas');
       var tc=document.querySelector('meta[name="theme-color"]');
       if(tc) tc.setAttribute('content','#8E1F26');   /* 폰 상단 바도 성탄 빨강으로 */
+      /* 맨 위 띄 문구 — season.ribbon 에 글을 넣은 때만 나옵니다.
+         비워 두면 색은 그대로이고 위에 글만 없어집니다. */
+      $('#xRibbon').textContent=se.ribbon?('✦ '+se.ribbon+' ✦'):'';
+      $('#xRibbon').style.display=se.ribbon?'':'none';
       $('#xTitle').textContent=se.title||'';
       $('#xVerse').textContent=se.verse?'“'+se.verse+'”':'';
       $('#xRef').textContent=se.verseRef||'';
