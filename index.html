@@ -147,9 +147,10 @@ body.xmas #xmasCard{display:block}
 #xmasCard .xref{margin:0 0 12px; font-size:13px; font-weight:800; color:var(--gold)}
 #xmasCard .xnote{margin:0; font-size:14.5px; line-height:1.6; padding-top:12px;
   border-top:1px dashed var(--xred-line); color:var(--ink)}
-.logochip{background:#fbf8f1; border-radius:14px; padding:8px 12px; display:inline-flex; align-items:center;
-  box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.logochip img{height:44px; display:block}
+.logochip{display:inline-flex; align-items:center}
+/* 바탕 상자 없이 사진 위에 바로 올립니다.
+   사진의 밝은 부분에서도 글자가 묻히지 않게 연한 그림자를 두었습니다. */
+.logochip img{height:46px; display:block; filter:drop-shadow(0 2px 9px rgba(8,30,20,.6))}
 .denom{font-size:11px; letter-spacing:.2em; opacity:.8; margin:12px 0 0}
 .church{font-size:15.5px; font-weight:800; margin:1px 0 0; letter-spacing:.01em}
 .bdate{font-size:22px; font-weight:800; margin:8px 0 0; letter-spacing:-.025em}
@@ -357,7 +358,17 @@ body.xmas .chtitle{color:var(--xred)}
 .warn{font-size:13px; color:var(--muted); background:var(--soft2); padding:10px 12px; border-radius:12px; margin:12px 0 0}
 
 .foot{text-align:center; font-size:12px; color:var(--muted); margin:24px 0 4px; line-height:1.9}
-.foot img{height:40px; opacity:.85; display:block; margin:0 auto 8px}
+.foot img{height:40px; opacity:.9; display:block; margin:0 auto 8px}
+/* 로고는 바탕이 투명이라, 어두운 화면에서는 흰 글씨 판으로 바꿉니다 */
+.foot img.ondark{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .foot img.onlight{display:none}
+  :root:not([data-theme="light"]) .foot img.ondark{display:block}
+}
+:root[data-theme="dark"] .foot img.onlight{display:none}
+:root[data-theme="dark"] .foot img.ondark{display:block}
+:root[data-theme="light"] .foot img.onlight{display:block}
+:root[data-theme="light"] .foot img.ondark{display:none}
 .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:84px; z-index:60;
   background:var(--brand); color:#fff; padding:10px 16px; border-radius:999px; font-size:14px;
   font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s}
@@ -370,7 +381,7 @@ body.xmas .chtitle{color:var(--xred)}
   <div class="xstripe"></div>
   <div class="inner">
     <p class="xribbon" id="xRibbon"></p>
-    <span class="logochip"><img src="assets/logo.png?v=4" alt="동탄즐거운교회" /></span>
+    <span class="logochip"><img src="assets/logo-on-dark.png?v=5" alt="동탄즐거운교회" /></span>
     <p class="denom" id="denom"></p>
     <p class="church" id="churchName">교회</p>
     <h1 class="bdate" id="bDate">—</h1>
@@ -538,7 +549,8 @@ body.xmas .chtitle{color:var(--xred)}
   </section>
 
   <p class="foot">
-    <img src="assets/logo.png?v=4" alt="" />
+    <img class="onlight" src="assets/logo.png?v=5" alt="" />
+    <img class="ondark" src="assets/logo-on-dark.png?v=5" alt="" />
     <span id="footName">교회</span>
   </p>
 </div>
